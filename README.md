@@ -13,7 +13,7 @@ The firmware configures the STM32F401CCU6 at 84 MHz and runs a nominal 100 Hz co
 - Captures four PWM receiver channels with TIM3 input capture (roll, pitch, throttle, yaw).
 - Filters the receiver inputs, applies a stick deadband, and maps roll and pitch to ±30° targets.
 - Runs roll and pitch PID calculations and mixes their outputs into four motor commands for an X quad.
-- Produces four nominal 1,000–2,000 µs ESC PWM outputs using TIM2.
+- Assigns 1,000–2,000 compare counts to four TIM2 ESC outputs; see the timing note below.
 - Disarms below the configured throttle cutoff and disarms if estimated roll or pitch exceeds 60°.
 - Includes USB CDC debug and Phyphox-style six-value sensor telemetry helper functions.
 
@@ -29,6 +29,8 @@ A few details matter when interpreting that list: the QMC5883L magnetometer init
 | USB Full-Speed device | PA11 DM, PA12 DP, USB CDC |
 
 The project targets the STM32F401CCU6 in UFQFPN48 package, uses an external 25 MHz HSE, and was generated/configured with STM32CubeIDE and STM32Cube firmware package STM32Cube FW_F4 V1.28.3. Check the .ioc file before changing clocks, pins, or peripheral setup. Confirm your board's oscillator and wiring match the configuration.
+
+**TIM2 timing note:** The source names motor values in microseconds, but the configured TIM2 prescaler is 71. With the 84 MHz APB1 timer clock, its counter runs at about 1.167 MHz, so compare values 1,000–2,000 correspond to about 857–1,714 µs, and ARR 19,999 gives about a 17.14 ms period (58.3 Hz). Treat these as current timer counts, not verified ESC microseconds; verify the signal on your board and set timer timing for your ESCs before connecting motors.
 
 ## Hardware you need
 
@@ -77,3 +79,4 @@ The current source should be treated as experimental. In particular, its arming 
 - STM32_GY86_I2C_HAL-main.zip — bundled sensor-driver archive.
 
 The project also contains BMP180 and VL53L0X driver source. Their presence alone does not mean those sensors are initialized or used by this flight-controller loop.
+
