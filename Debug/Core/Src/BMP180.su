@@ -1,0 +1,4 @@
+../Core/Src/BMP180.c:30:6:BMP180_init	32	static
+../Core/Src/BMP180.c:50:6:update_BMP180	40	static
+../Core/Src/BMP180.c:115:7:get_temperature	4	static
+../Core/Src/BMP180.c:120:7:get_pressure	4	static
